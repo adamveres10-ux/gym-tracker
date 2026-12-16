@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111418">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gym Tracker">
+  <title>Gym Tracker</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="view-title">Training</h1>
+  </header>
+
+  <main id="app">
+    <!-- Training -->
+    <section id="view-training" class="view active">
+      <div class="card">
+        <label class="field">
+          <span>Datum</span>
+          <input type="date" id="train-date">
+        </label>
+        <label class="field">
+          <span>Übung</span>
+          <select id="train-exercise"></select>
+        </label>
+        <div class="row">
+          <label class="field">
+            <span>Gewicht (kg)</span>
+            <input type="text" id="train-kg" inputmode="decimal" autocomplete="off" placeholder="0">
+          </label>
+          <label class="field">
+            <span>Wdh.</span>
+            <input type="number" id="train-reps" inputmode="numeric" step="1" min="1" placeholder="0">
+          </label>
+        </div>
+        <button class="btn primary" id="train-add">Satz hinzufügen</button>
+        <p class="hint" id="train-hint"></p>
+      </div>
+      <h2 class="section-title" id="train-day-title">Heute</h2>
+      <div id="train-day"></div>
+    </section>
+
+    <!-- Körpergewicht -->
+    <section id="view-body" class="view">
+      <div class="card">
+        <div class="row">
+          <label class="field">
+            <span>Datum</span>
+            <input type="date" id="body-date">
+          </label>
+          <label class="field">
+            <span>Gewicht (kg)</span>
+            <input type="text" id="body-kg" inputmode="decimal" autocomplete="off" placeholder="0">
+          </label>
+        </div>
+        <button class="btn primary" id="body-add">Speichern</button>
+      </div>
+      <div class="stats" id="body-stats"></div>
+      <div class="card chart-card">
+        <div class="chart" id="body-chart"></div>
+      </div>
+      <h2 class="section-title">Einträge</h2>
+      <div id="body-list"></div>
+    </section>
+
+    <!-- Fortschritt -->
+    <section id="view-progress" class="view">
+      <div class="card">
+        <label class="field">
+          <span>Übung</span>
+          <select id="prog-exercise"></select>
+        </label>
+        <div class="seg" id="prog-metric">
+          <button data-metric="max" class="active">Max. Gewicht</button>
+          <button data-metric="e1rm">Gesch. 1RM</button>
+          <button data-metric="volume">Volumen</button>
+        </div>
+      </div>
+      <div class="stats" id="prog-stats"></div>
+      <div class="card chart-card">
+        <div class="chart" id="prog-chart"></div>
+      </div>
+      <h2 class="section-title">Einheiten</h2>
+      <div id="prog-history"></div>
+    </section>
+
+    <!-- Einstellungen -->
+    <section id="view-settings" class="view">
+      <h2 class="section-title">Übungen</h2>
+      <div class="card">
+        <div class="row">
+          <input type="text" id="ex-new" placeholder="Neue Übung, z. B. Bizepscurls">
+          <button class="btn primary small" id="ex-add">Hinzufügen</button>
+        </div>
+        <ul class="list" id="ex-list"></ul>
+      </div>
+      <h2 class="section-title">Daten</h2>
+      <div class="card">
+        <p class="hint">Alle Daten liegen nur auf diesem Gerät. Erstelle ab und zu ein Backup und speichere es z. B. in der Dateien-App auf deinem iPhone.</p>
+        <button class="btn" id="data-export">Backup exportieren</button>
+        <label class="btn file-btn">
+          Backup importieren
+          <input type="file" id="data-import" accept="application/json,.json">
+        </label>
+        <button class="btn danger" id="data-clear">Alle Daten löschen</button>
+        <p class="hint" id="storage-hint"></p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button data-view="training" class="active">
+      <svg viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>
+      <span>Training</span>
+    </button>
+    <button data-view="body">
+      <svg viewBox="0 0 24 24"><path d="M5 4h14l-2 16H7L5 4z"/><path d="M12 8l2 3"/></svg>
+      <span>Gewicht</span>
+    </button>
+    <button data-view="progress">
+      <svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M5 15l4-4 4 3 6-7"/></svg>
+      <span>Fortschritt</span>
+    </button>
+    <button data-view="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+      <span>Mehr</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
