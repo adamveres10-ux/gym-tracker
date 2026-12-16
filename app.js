@@ -6,7 +6,7 @@
    ============================================================ */
 
 const STORAGE_KEY = 'gymtracker.v1';
-const DATA_VERSION = 3;
+const DATA_VERSION = 4;
 
 const GROUPS = ['Legs', 'Torso', 'Arms'];
 
@@ -15,28 +15,28 @@ const OLD_GROUP_MAP = { Beine: 'Legs', Brust: 'Torso', 'Rücken': 'Torso', Bauch
 
 /** Standard-Übungen je Muskelgruppe mit passender Skizze */
 const DEFAULT_EXERCISES = [
-  { name: 'Bulgarian Split Squats', group: 'Legs', sketch: 'bulgarian' },
-  { name: 'Calf Raises', group: 'Legs', sketch: 'wadenheben' },
+  { name: 'Bulgarian split squats', group: 'Legs', sketch: 'bulgarian' },
+  { name: 'Calf raises', group: 'Legs', sketch: 'wadenheben' },
   { name: 'Squats', group: 'Legs', sketch: 'squatmachine' },
-  { name: 'Step Ups', group: 'Legs', sketch: 'stepup' },
-  { name: 'Depth Jumps', group: 'Legs', sketch: 'depthjump' },
-  { name: 'Pogo Jumps', group: 'Legs', sketch: 'pogo' },
-  { name: 'Split Jumps', group: 'Legs', sketch: 'splitjump' },
-  { name: 'Bench Press', group: 'Torso', sketch: 'bankdruecken' },
-  { name: 'Incline Bench', group: 'Torso', sketch: 'inclinedb' },
+  { name: 'Step ups', group: 'Legs', sketch: 'stepup' },
+  { name: 'Death jumps', group: 'Legs', sketch: 'depthjump' },
+  { name: 'Pogo jumps', group: 'Legs', sketch: 'pogo' },
+  { name: 'Split jumps', group: 'Legs', sketch: 'splitjump' },
+  { name: 'Benchpress', group: 'Torso', sketch: 'bankdruecken' },
+  { name: 'Incline bench', group: 'Torso', sketch: 'inclinedb' },
   { name: 'Butterfly', group: 'Torso', sketch: 'butterfly' },
-  { name: 'Lat-Pull-Down', group: 'Torso', sketch: 'latzug' },
+  { name: 'Lat-pull-down', group: 'Torso', sketch: 'latzug' },
   { name: 'Enges Rudern', group: 'Torso', sketch: 'seatedrow' },
-  { name: 'Ab-Crunches', group: 'Torso', sketch: 'abmachine' },
-  { name: 'Ab-Crunches', group: 'Torso', sketch: 'abcable' },
-  { name: 'Biceps Curls', group: 'Arms', sketch: 'inclinecurl' },
-  { name: 'Biceps Curls', group: 'Arms', sketch: 'preacher' },
-  { name: 'Triceps Push-Down', group: 'Arms', sketch: 'trizepsdruecken' },
-  { name: 'Triceps Overhead', group: 'Arms', sketch: 'overheadtriceps' },
-  { name: 'Shoulder Machine', group: 'Arms', sketch: 'shouldermachine' },
-  { name: 'Seitliches Schulterheben', group: 'Arms', sketch: 'lateralraise' },
-  { name: 'Unterarm Curls', group: 'Arms', sketch: 'forearmcable' },
-  { name: 'Unterarm Reverse', group: 'Arms', sketch: 'reversecurl' },
+  { name: 'Ab-crunches', group: 'Torso', sketch: 'abmachine' },
+  { name: 'Ab-crunches', group: 'Torso', sketch: 'abcable' },
+  { name: 'Biceps curls', group: 'Arms', sketch: 'inclinecurl' },
+  { name: 'Biceps curls', group: 'Arms', sketch: 'preacher' },
+  { name: 'Triceps push-down', group: 'Arms', sketch: 'trizepsdruecken' },
+  { name: 'Triceps overhead', group: 'Arms', sketch: 'overheadtriceps' },
+  { name: 'Shoulder machine', group: 'Arms', sketch: 'shouldermachine' },
+  { name: 'Seitliches Schulter heben', group: 'Arms', sketch: 'lateralraise' },
+  { name: 'Underarm curls', group: 'Arms', sketch: 'forearmcable' },
+  { name: 'Underarm reverse', group: 'Arms', sketch: 'reversecurl' },
 ];
 
 /** Übungen der ersten Version (werden entfernt, wenn noch keine Sätze existieren) */
@@ -151,6 +151,21 @@ function migrate(s) {
     for (const d of DEFAULT_EXERCISES) {
       if (!have.has(d.sketch)) s.exercises.push({ id: uid(), ...d });
     }
+  }
+
+  if (version < 4) {
+    // Namen und Gruppen 1:1 wie in Adams Liste
+    for (const ex of s.exercises) {
+      const def = DEFAULT_EXERCISES.find((d) => d.sketch === ex.sketch);
+      if (def) { ex.name = def.name; ex.group = def.group; }
+    }
+    const have = new Set(s.exercises.map((e) => e.sketch));
+    for (const d of DEFAULT_EXERCISES) {
+      if (!have.has(d.sketch)) s.exercises.push({ id: uid(), ...d });
+    }
+    // Reihenfolge wie in der Liste, eigene Übungen danach
+    const rank = (e) => { const i = DEFAULT_EXERCISES.findIndex((d) => d.sketch === e.sketch); return i < 0 ? 999 : i; };
+    s.exercises.sort((x, y) => rank(x) - rank(y));
   }
 
   const byName = new Map(DEFAULT_EXERCISES.map((d) => [d.name.toLowerCase(), d]));
