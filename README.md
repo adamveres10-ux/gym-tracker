@@ -2,7 +2,7 @@
 
 Eine einfache Web-App (PWA) zum Tracken von Körpergewicht und Trainingsgewichten.
 
-- **Training:** Zu Beginn jeder Session die Muskelgruppen wählen (Beine, Brust, Rücken, Bauch, Arme). Danach erscheinen die passenden Übungen mit kleiner Skizze. Gewicht per Schieberegler, Wiederholungen per −/+ eintragen.
+- **Training:** Zu Beginn jeder Session die Muskelgruppen wählen (Legs, Torso, Arms). Danach erscheinen die passenden Übungen mit kleiner Skizze. Gewicht per Walzen-Regler (0,5 kg genau), Wiederholungen per −/+ eintragen.
 - **Körpergewicht:** tägliche Einträge mit Verlaufsdiagramm und Veränderung (30 Tage / gesamt).
 - **Fortschritt:** Diagramm je Übung mit dem höchsten Gewicht, das pro Training für mindestens 10 Wiederholungen geschafft wurde.
 - **Mehr:** eigene Übungen anlegen, einer Muskelgruppe zuordnen, umbenennen, löschen; Backup als JSON exportieren und importieren.

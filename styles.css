@@ -312,3 +312,16 @@ input[type="range"]::-moz-range-thumb {
   background-position: calc(100% - 13px) 50%, calc(100% - 8px) 50%;
 }
 #ex-list .item { padding-left: 10px; gap: 8px; }
+
+/* Walzen-Regler */
+.weight-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.weight-row .weight-display { flex: 1; margin: 6px 0; }
+.wheel {
+  display: block; width: 100%; height: 84px; margin: 4px 0 12px;
+  border-radius: 12px; background: var(--card-2);
+  box-shadow: inset 0 6px 10px -6px rgba(0,0,0,.6), inset 0 -6px 10px -6px rgba(0,0,0,.6);
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.wheel:active { cursor: grabbing; }
+.chip:last-child:nth-child(odd) { grid-column: auto; }
+.chips { grid-template-columns: 1fr; }

@@ -46,12 +46,12 @@
     <!-- Körpergewicht -->
     <section id="view-body" class="view">
       <div class="card">
-        <div class="weight-display"><span id="body-value">75,0</span> <small>kg</small></div>
-        <div class="slider-row">
-          <button class="step-btn" data-body-step="-0.1" aria-label="weniger">−</button>
-          <input type="range" id="body-slider" min="40" max="150" step="0.1" value="75">
-          <button class="step-btn" data-body-step="0.1" aria-label="mehr">+</button>
+        <div class="weight-row">
+          <button class="step-btn" data-body-step="-0.1" aria-label="0,1 kg weniger">−</button>
+          <div class="weight-display"><span id="body-value">75,0</span> <small>kg</small></div>
+          <button class="step-btn" data-body-step="0.1" aria-label="0,1 kg mehr">+</button>
         </div>
+        <canvas class="wheel" id="body-wheel" aria-label="Körpergewicht – zum Einstellen hin und her ziehen"></canvas>
         <button class="btn primary" id="body-add">Heutiges Gewicht speichern</button>
       </div>
       <div class="stats" id="body-stats"></div>
@@ -126,6 +126,7 @@
   <div class="toast" id="toast"></div>
 
   <script src="sketches.js"></script>
+  <script src="wheel.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

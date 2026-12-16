@@ -6,38 +6,52 @@
    ============================================================ */
 
 const STORAGE_KEY = 'gymtracker.v1';
-const DATA_VERSION = 2;
+const DATA_VERSION = 3;
 
-const GROUPS = ['Beine', 'Brust', 'Rücken', 'Bauch', 'Arme'];
+const GROUPS = ['Legs', 'Torso', 'Arms'];
+
+/** Alte Gruppen → neue Gruppen (für bestehende Daten) */
+const OLD_GROUP_MAP = { Beine: 'Legs', Brust: 'Torso', 'Rücken': 'Torso', Bauch: 'Torso', Arme: 'Arms' };
 
 /** Standard-Übungen je Muskelgruppe mit passender Skizze */
 const DEFAULT_EXERCISES = [
-  { name: 'Kniebeuge', group: 'Beine', sketch: 'kniebeuge' },
-  { name: 'Beinpresse', group: 'Beine', sketch: 'beinpresse' },
-  { name: 'Ausfallschritte', group: 'Beine', sketch: 'ausfallschritte' },
-  { name: 'Beinstrecker', group: 'Beine', sketch: 'beinstrecker' },
-  { name: 'Wadenheben', group: 'Beine', sketch: 'wadenheben' },
-  { name: 'Bankdrücken', group: 'Brust', sketch: 'bankdruecken' },
-  { name: 'Schrägbankdrücken', group: 'Brust', sketch: 'schraegbankdruecken' },
-  { name: 'Butterfly', group: 'Brust', sketch: 'butterfly' },
-  { name: 'Dips', group: 'Brust', sketch: 'dips' },
-  { name: 'Schulterdrücken', group: 'Brust', sketch: 'schulterdruecken' },
-  { name: 'Kreuzheben', group: 'Rücken', sketch: 'kreuzheben' },
-  { name: 'Rudern', group: 'Rücken', sketch: 'rudern' },
-  { name: 'Latzug', group: 'Rücken', sketch: 'latzug' },
-  { name: 'Klimmzüge', group: 'Rücken', sketch: 'klimmzuege' },
-  { name: 'Crunches', group: 'Bauch', sketch: 'crunches' },
-  { name: 'Beinheben', group: 'Bauch', sketch: 'beinheben' },
-  { name: 'Russian Twist', group: 'Bauch', sketch: 'russiantwist' },
-  { name: 'Bizepscurls', group: 'Arme', sketch: 'bizepscurls' },
-  { name: 'Hammercurls', group: 'Arme', sketch: 'hammercurls' },
-  { name: 'Trizepsdrücken', group: 'Arme', sketch: 'trizepsdruecken' },
-  { name: 'French Press', group: 'Arme', sketch: 'frenchpress' },
+  { name: 'Bulgarian Split Squats', group: 'Legs', sketch: 'bulgarian' },
+  { name: 'Calf Raises', group: 'Legs', sketch: 'wadenheben' },
+  { name: 'Squats', group: 'Legs', sketch: 'squatmachine' },
+  { name: 'Step Ups', group: 'Legs', sketch: 'stepup' },
+  { name: 'Depth Jumps', group: 'Legs', sketch: 'depthjump' },
+  { name: 'Pogo Jumps', group: 'Legs', sketch: 'pogo' },
+  { name: 'Split Jumps', group: 'Legs', sketch: 'splitjump' },
+  { name: 'Bench Press', group: 'Torso', sketch: 'bankdruecken' },
+  { name: 'Incline Bench', group: 'Torso', sketch: 'inclinedb' },
+  { name: 'Butterfly', group: 'Torso', sketch: 'butterfly' },
+  { name: 'Lat-Pull-Down', group: 'Torso', sketch: 'latzug' },
+  { name: 'Enges Rudern', group: 'Torso', sketch: 'seatedrow' },
+  { name: 'Ab-Crunches', group: 'Torso', sketch: 'abmachine' },
+  { name: 'Ab-Crunches', group: 'Torso', sketch: 'abcable' },
+  { name: 'Biceps Curls', group: 'Arms', sketch: 'inclinecurl' },
+  { name: 'Biceps Curls', group: 'Arms', sketch: 'preacher' },
+  { name: 'Triceps Push-Down', group: 'Arms', sketch: 'trizepsdruecken' },
+  { name: 'Triceps Overhead', group: 'Arms', sketch: 'overheadtriceps' },
+  { name: 'Shoulder Machine', group: 'Arms', sketch: 'shouldermachine' },
+  { name: 'Seitliches Schulterheben', group: 'Arms', sketch: 'lateralraise' },
+  { name: 'Unterarm Curls', group: 'Arms', sketch: 'forearmcable' },
+  { name: 'Unterarm Reverse', group: 'Arms', sketch: 'reversecurl' },
 ];
 
-const SLIDER_MAX = 200;   // kg
-const SLIDER_STEP = 0.5;  // kg
-const BUTTON_STEP = 2.5;  // kg für − / +
+/** Übungen der ersten Version (werden entfernt, wenn noch keine Sätze existieren) */
+const OLD_DEFAULT_SKETCHES = {
+  'Kniebeuge': 'kniebeuge', 'Beinpresse': 'beinpresse', 'Ausfallschritte': 'ausfallschritte',
+  'Beinstrecker': 'beinstrecker', 'Wadenheben': 'wadenheben', 'Bankdrücken': 'bankdruecken',
+  'Schrägbankdrücken': 'schraegbankdruecken', 'Butterfly': 'butterfly', 'Dips': 'dips',
+  'Schulterdrücken': 'schulterdruecken', 'Kreuzheben': 'kreuzheben', 'Rudern': 'rudern',
+  'Latzug': 'latzug', 'Klimmzüge': 'klimmzuege', 'Crunches': 'crunches', 'Beinheben': 'beinheben',
+  'Russian Twist': 'russiantwist', 'Bizepscurls': 'bizepscurls', 'Hammercurls': 'hammercurls',
+  'Trizepsdrücken': 'trizepsdruecken', 'French Press': 'frenchpress',
+};
+
+const KG_STEP = 0.5;      // Genauigkeit des Reglers in kg
+const KG_MAX = 300;
 const TARGET_REPS = 10;   // Diagramm: Gewicht für mindestens 10 Wdh.
 
 /* ---------- Hilfsfunktionen ---------- */
@@ -109,17 +123,41 @@ function validState(s) {
 /** Ältere Daten auf das aktuelle Format bringen */
 function migrate(s) {
   if (!s.sessions || typeof s.sessions !== 'object') s.sessions = {};
+  const version = s.version || 1;
+  const used = new Set(s.sets.map((x) => x.exerciseId));
+
+  if (version < 3) {
+    // Alte Standard-Übungen ohne Sätze entfernen, die übrigen behalten
+    s.exercises = s.exercises.filter((e) => !(e.name in OLD_DEFAULT_SKETCHES) || used.has(e.id) || DEFAULT_EXERCISES.some((d) => d.name === e.name));
+    for (const ex of s.exercises) {
+      if (OLD_GROUP_MAP[ex.group]) ex.group = OLD_GROUP_MAP[ex.group];
+      if (!ex.group && OLD_DEFAULT_SKETCHES[ex.name]) {
+        const sk = OLD_DEFAULT_SKETCHES[ex.name];
+        const legs = ['kniebeuge', 'beinpresse', 'ausfallschritte', 'beinstrecker', 'wadenheben'];
+        const arms = ['bizepscurls', 'hammercurls', 'trizepsdruecken', 'frenchpress'];
+        ex.group = legs.includes(sk) ? 'Legs' : arms.includes(sk) ? 'Arms' : 'Torso';
+      }
+    }
+    for (const [date, groups] of Object.entries(s.sessions)) {
+      s.sessions[date] = [...new Set(groups.map((g) => OLD_GROUP_MAP[g] || g))].filter((g) => GROUPS.includes(g));
+    }
+    // Behaltene alte Übungen mit gleicher Zeichnung bekommen den neuen Namen
+    for (const ex of s.exercises) {
+      const def = DEFAULT_EXERCISES.find((d) => d.sketch === ex.sketch);
+      if (def && ex.name in OLD_DEFAULT_SKETCHES) { ex.name = def.name; ex.group = def.group; }
+    }
+    // Gleich benannte Übungen (z. B. zweimal Ab-Crunches) unterscheiden sich über die Skizze
+    const have = new Set(s.exercises.map((e) => e.sketch));
+    for (const d of DEFAULT_EXERCISES) {
+      if (!have.has(d.sketch)) s.exercises.push({ id: uid(), ...d });
+    }
+  }
+
   const byName = new Map(DEFAULT_EXERCISES.map((d) => [d.name.toLowerCase(), d]));
   for (const ex of s.exercises) {
-    const def = byName.get(ex.name.toLowerCase());
-    if (!ex.group) ex.group = def ? def.group : null;
-    if (!ex.sketch) ex.sketch = def ? def.sketch : 'generic';
-  }
-  if ((s.version || 1) < 2) {
-    const have = new Set(s.exercises.map((e) => e.name.toLowerCase()));
-    for (const d of DEFAULT_EXERCISES) {
-      if (!have.has(d.name.toLowerCase())) s.exercises.push({ id: uid(), ...d });
-    }
+    const def = ex.sketch ? null : byName.get(ex.name.toLowerCase());
+    if (!ex.group && def) ex.group = def.group;
+    if (!ex.sketch) ex.sketch = (def && def.sketch) || OLD_DEFAULT_SKETCHES[ex.name] || 'generic';
   }
   s.version = DATA_VERSION;
   return s;
@@ -309,6 +347,7 @@ function renderChart(container, points, { unit = 'kg', emptyText = 'Noch keine D
 
 /* ---------- Training ---------- */
 
+const exBox = $('#train-exercises');
 let pickSelection = new Set();
 let pickerOpen = false;
 let openExerciseId = null;
@@ -321,7 +360,7 @@ function draftFor(exId) {
   if (!draft[exId]) {
     const sets = setsFor(exId);
     const last = sets[sets.length - 1];
-    draft[exId] = last ? { kg: last.kg, reps: last.reps } : { kg: 20, reps: TARGET_REPS };
+    draft[exId] = last ? { kg: last.kg, reps: last.reps } : { kg: 0, reps: TARGET_REPS };
   }
   return draft[exId];
 }
@@ -354,17 +393,16 @@ function renderExerciseCard(ex) {
   let body = '';
   if (open) {
     const d = draftFor(ex.id);
-    const sliderMax = Math.max(SLIDER_MAX, Math.ceil((d.kg * 1.25) / 10) * 10);
     const before = state.sets.filter((s) => s.exerciseId === ex.id && s.date < today && s.reps >= TARGET_REPS);
     const best10 = before.length ? Math.max(...before.map((s) => s.kg)) : null;
     body = `
       <div class="ex-body">
-        <div class="weight-display"><span data-kg-value>${nf1f.format(d.kg)}</span> <small>kg</small></div>
-        <div class="slider-row">
-          <button class="step-btn" data-kg-step="-${BUTTON_STEP}" aria-label="weniger">−</button>
-          <input type="range" data-kg-slider min="0" max="${sliderMax}" step="${SLIDER_STEP}" value="${d.kg}" aria-label="Gewicht">
-          <button class="step-btn" data-kg-step="${BUTTON_STEP}" aria-label="mehr">+</button>
+        <div class="weight-row">
+          <button class="step-btn" data-kg-step="-${KG_STEP}" aria-label="0,5 kg weniger">−</button>
+          <div class="weight-display"><span data-kg-value>${nf1f.format(d.kg)}</span> <small>kg</small></div>
+          <button class="step-btn" data-kg-step="${KG_STEP}" aria-label="0,5 kg mehr">+</button>
         </div>
+        <canvas class="wheel" data-kg-wheel aria-label="Gewicht – zum Einstellen hin und her ziehen"></canvas>
         <div class="reps-row">
           <span class="reps-label">Wiederholungen</span>
           <div class="stepper">
@@ -417,6 +455,25 @@ function renderTraining() {
       (exs.length ? exs.map(renderExerciseCard).join('')
         : '<div class="empty">Keine Übungen in dieser Gruppe. Lege welche unter „Mehr“ an.</div>');
   }).join('');
+  mountKgWheel();
+}
+
+let kgWheel = null;
+function mountKgWheel() {
+  kgWheel = null;
+  const canvas = exBox.querySelector('[data-kg-wheel]');
+  if (!canvas) return;
+  const card = canvas.closest('.ex-card');
+  const d = draftFor(card.dataset.ex);
+  kgWheel = new Wheel(canvas, {
+    min: 0, max: KG_MAX, step: KG_STEP, value: d.kg,
+    midEvery: 5, labelEvery: 10,          // Striche: 0,5 / 2,5 / 5 kg
+    format: (v) => nf0.format(v),
+    onChange: (v) => {
+      d.kg = v;
+      card.querySelector('[data-kg-value]').textContent = nf1f.format(v);
+    },
+  });
 }
 
 $('#pick-groups').addEventListener('click', (ev) => {
@@ -444,15 +501,6 @@ $('#session-change').addEventListener('click', () => {
   renderTraining();
 });
 
-function updateKgUI(card, kg) {
-  card.querySelector('[data-kg-value]').textContent = nf1f.format(kg);
-  const slider = card.querySelector('[data-kg-slider]');
-  if (kg > Number(slider.max)) slider.max = Math.ceil((kg * 1.25) / 10) * 10;
-  slider.value = kg;
-}
-
-const exBox = $('#train-exercises');
-
 exBox.addEventListener('click', (ev) => {
   const card = ev.target.closest('.ex-card');
   if (!card) return;
@@ -470,8 +518,8 @@ exBox.addEventListener('click', (ev) => {
   const kgStep = ev.target.closest('[data-kg-step]');
   if (kgStep) {
     const d = draftFor(exId);
-    d.kg = clamp(roundTo(d.kg + Number(kgStep.dataset.kgStep), SLIDER_STEP), 0, 500);
-    updateKgUI(card, d.kg);
+    const v = clamp(roundTo(d.kg + Number(kgStep.dataset.kgStep), KG_STEP), 0, KG_MAX);
+    if (kgWheel) kgWheel.setValue(v);
     haptic();
     return;
   }
@@ -506,29 +554,20 @@ exBox.addEventListener('click', (ev) => {
   }
 });
 
-exBox.addEventListener('input', (ev) => {
-  if (!ev.target.matches('[data-kg-slider]')) return;
-  const card = ev.target.closest('.ex-card');
-  const d = draftFor(card.dataset.ex);
-  d.kg = Number(ev.target.value);
-  card.querySelector('[data-kg-value]').textContent = nf1f.format(d.kg);
-});
 
 /* ---------- Körpergewicht ---------- */
 
-const bodySlider = $('#body-slider');
 let bodyKg = null;
+let bodyWheel = null;
 
 function sortedBody() {
   return [...state.bodyweight].sort((a, b) => a.date.localeCompare(b.date));
 }
 
-function setBodyKg(v) {
+function setBodyKg(v, fromWheel = false) {
   bodyKg = Math.round(clamp(v, 30, 250) * 10) / 10;
-  if (bodyKg < Number(bodySlider.min)) bodySlider.min = Math.floor(bodyKg / 10) * 10;
-  if (bodyKg > Number(bodySlider.max)) bodySlider.max = Math.ceil(bodyKg / 10) * 10;
-  bodySlider.value = bodyKg;
   $('#body-value').textContent = nf1f.format(bodyKg);
+  if (!fromWheel && bodyWheel) bodyWheel.setValue(bodyKg);
 }
 
 function renderBody() {
@@ -536,6 +575,17 @@ function renderBody() {
   if (bodyKg === null) {
     const last = entries.find((e) => e.date === todayISO()) || entries[entries.length - 1];
     setBodyKg(last ? last.kg : 75);
+  }
+  if (!bodyWheel) {
+    bodyWheel = new Wheel($('#body-wheel'), {
+      min: 30, max: 250, step: 0.1, value: bodyKg,
+      midEvery: 5, labelEvery: 10,          // Striche: 0,1 / 0,5 / 1 kg
+      format: (v) => nf0.format(v),
+      onChange: (v) => setBodyKg(v, true),
+    });
+  } else {
+    bodyWheel.resize();
+    bodyWheel.draw();
   }
 
   const stats = $('#body-stats');
@@ -574,7 +624,6 @@ function renderBody() {
   }).join('')}</ul></div>`;
 }
 
-bodySlider.addEventListener('input', () => setBodyKg(Number(bodySlider.value)));
 document.querySelectorAll('[data-body-step]').forEach((b) => {
   b.addEventListener('click', () => { setBodyKg(bodyKg + Number(b.dataset.bodyStep)); haptic(); });
 });
@@ -664,7 +713,7 @@ function groupOptions(selected) {
 }
 
 function renderSettings() {
-  $('#ex-new-group').innerHTML = groupOptions($('#ex-new-group').value || 'Beine');
+  $('#ex-new-group').innerHTML = groupOptions($('#ex-new-group').value || GROUPS[0]);
   const counts = new Map();
   state.sets.forEach((s) => counts.set(s.exerciseId, (counts.get(s.exerciseId) || 0) + 1));
 
@@ -791,7 +840,10 @@ window.addEventListener('resize', () => {
   if (window.innerWidth === lastWidth) return; // Tastatur/Adressleiste ignorieren
   lastWidth = window.innerWidth;
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => { if (currentView === 'body' || currentView === 'progress') render(); }, 150);
+  resizeTimer = setTimeout(() => {
+    if (currentView === 'body' || currentView === 'progress') render();
+    if (kgWheel) { kgWheel.resize(); kgWheel.draw(); }
+  }, 150);
 });
 
 // Beim Zurückkehren in die App (z. B. am nächsten Tag) neu zeichnen
