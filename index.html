@@ -22,46 +22,37 @@
   <main id="app">
     <!-- Training -->
     <section id="view-training" class="view active">
-      <div class="card">
-        <label class="field">
-          <span>Datum</span>
-          <input type="date" id="train-date">
-        </label>
-        <label class="field">
-          <span>Übung</span>
-          <select id="train-exercise"></select>
-        </label>
-        <div class="row">
-          <label class="field">
-            <span>Gewicht (kg)</span>
-            <input type="text" id="train-kg" inputmode="decimal" autocomplete="off" placeholder="0">
-          </label>
-          <label class="field">
-            <span>Wdh.</span>
-            <input type="number" id="train-reps" inputmode="numeric" step="1" min="1" placeholder="0">
-          </label>
-        </div>
-        <button class="btn primary" id="train-add">Satz hinzufügen</button>
-        <p class="hint" id="train-hint"></p>
+      <!-- Auswahl der Muskelgruppen -->
+      <div id="train-pick" class="card">
+        <h2 class="card-title">Was trainierst du heute?</h2>
+        <p class="hint">Wähle eine oder mehrere Muskelgruppen.</p>
+        <div class="chips" id="pick-groups"></div>
+        <button class="btn primary" id="pick-start" disabled>Training starten</button>
       </div>
-      <h2 class="section-title" id="train-day-title">Heute</h2>
-      <div id="train-day"></div>
+
+      <!-- Laufendes Training -->
+      <div id="train-session">
+        <div class="session-head">
+          <div>
+            <div class="session-groups" id="session-groups"></div>
+            <div class="sub" id="session-date"></div>
+          </div>
+          <button class="btn small ghost" id="session-change">Ändern</button>
+        </div>
+        <div id="train-exercises"></div>
+      </div>
     </section>
 
     <!-- Körpergewicht -->
     <section id="view-body" class="view">
       <div class="card">
-        <div class="row">
-          <label class="field">
-            <span>Datum</span>
-            <input type="date" id="body-date">
-          </label>
-          <label class="field">
-            <span>Gewicht (kg)</span>
-            <input type="text" id="body-kg" inputmode="decimal" autocomplete="off" placeholder="0">
-          </label>
+        <div class="weight-display"><span id="body-value">75,0</span> <small>kg</small></div>
+        <div class="slider-row">
+          <button class="step-btn" data-body-step="-0.1" aria-label="weniger">−</button>
+          <input type="range" id="body-slider" min="40" max="150" step="0.1" value="75">
+          <button class="step-btn" data-body-step="0.1" aria-label="mehr">+</button>
         </div>
-        <button class="btn primary" id="body-add">Speichern</button>
+        <button class="btn primary" id="body-add">Heutiges Gewicht speichern</button>
       </div>
       <div class="stats" id="body-stats"></div>
       <div class="card chart-card">
@@ -78,11 +69,7 @@
           <span>Übung</span>
           <select id="prog-exercise"></select>
         </label>
-        <div class="seg" id="prog-metric">
-          <button data-metric="max" class="active">Max. Gewicht</button>
-          <button data-metric="e1rm">Gesch. 1RM</button>
-          <button data-metric="volume">Volumen</button>
-        </div>
+        <p class="hint">Das Diagramm zeigt pro Training das höchste Gewicht, das du für mindestens 10 Wiederholungen geschafft hast.</p>
       </div>
       <div class="stats" id="prog-stats"></div>
       <div class="card chart-card">
@@ -96,12 +83,13 @@
     <section id="view-settings" class="view">
       <h2 class="section-title">Übungen</h2>
       <div class="card">
-        <div class="row">
-          <input type="text" id="ex-new" placeholder="Neue Übung, z. B. Bizepscurls">
+        <input type="text" id="ex-new" placeholder="Neue Übung, z. B. Kabelzug">
+        <div class="row" style="margin-top:8px">
+          <select id="ex-new-group"></select>
           <button class="btn primary small" id="ex-add">Hinzufügen</button>
         </div>
-        <ul class="list" id="ex-list"></ul>
       </div>
+      <div id="ex-list"></div>
       <h2 class="section-title">Daten</h2>
       <div class="card">
         <p class="hint">Alle Daten liegen nur auf diesem Gerät. Erstelle ab und zu ein Backup und speichere es z. B. in der Dateien-App auf deinem iPhone.</p>
@@ -137,6 +125,7 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="sketches.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
