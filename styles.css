@@ -452,3 +452,9 @@ main { padding-bottom: calc(var(--safe-bottom) + 110px); }
 
 .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .switch-row input { width: auto; min-height: 0; -webkit-appearance: auto; appearance: auto; transform: scale(1.3); }
+.haptic-pad {
+  position: fixed; display: none; z-index: 9999;
+  width: 60px; height: 60px; opacity: 0.011; overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.haptic-pad input { width: 100%; height: 100%; margin: 0; pointer-events: none; }
