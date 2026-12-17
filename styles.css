@@ -449,3 +449,6 @@ main { padding-bottom: calc(var(--safe-bottom) + 110px); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
+
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.switch-row input { width: auto; min-height: 0; -webkit-appearance: auto; appearance: auto; transform: scale(1.3); }

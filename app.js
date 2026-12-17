@@ -757,6 +757,10 @@ function renderSettings() {
       </ul>
     </div>`).join('');
 
+  const m = navigator.userAgent.match(/OS (\d+)[_.](\d+)/);
+  $('#haptic-info').textContent = m
+    ? `Deine iOS-Version: ${m[1]}.${m[2]}${Number(m[1]) < 18 ? ' – Haptik in Web-Apps geht erst ab iOS 18.' : ''}`
+    : '';
   $('#storage-hint').textContent = `Gespeichert: ${state.sets.length} Sätze, ${state.bodyweight.length} Gewichtseinträge.`;
 }
 

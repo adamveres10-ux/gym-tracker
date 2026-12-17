@@ -9,31 +9,30 @@
    ============================================================ */
 
 const Haptics = (() => {
-  let label = null;
   let last = 0;
 
-  function init() {
+  // Wie die Bibliothek „ios-haptics“: pro Feedback ein frischer, unsichtbarer
+  // iOS-Schalter, der sofort umgeschaltet und wieder entfernt wird.
+  function iosTick() {
+    const label = document.createElement('label');
+    label.className = 'haptic-proxy';
+    label.setAttribute('aria-hidden', 'true');
+    label.style.display = 'none';
     const input = document.createElement('input');
     input.type = 'checkbox';
     input.setAttribute('switch', '');
-    input.id = 'haptic-switch';
-    input.tabIndex = -1;
-    input.setAttribute('aria-hidden', 'true');
-    label = document.createElement('label');
-    label.htmlFor = 'haptic-switch';
-    label.className = 'haptic-proxy';
-    label.setAttribute('aria-hidden', 'true');
     label.appendChild(input);
-    document.body.appendChild(label);
+    document.head.appendChild(label);
+    label.click();
+    document.head.removeChild(label);
   }
 
   function tap() {
     const now = performance.now();
-    if (now - last < 25) return; // nicht öfter als ~40× pro Sekunde
+    if (now - last < 25) return;
     last = now;
     if (navigator.vibrate) { navigator.vibrate(6); return; }
-    if (!label) init();
-    label.click();
+    try { iosTick(); } catch (e) { /* ignorieren */ }
   }
 
   const isProxy = (el) => !!(el && el.closest && el.closest('.haptic-proxy'));

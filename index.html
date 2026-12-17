@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <header class="topbar">
@@ -89,6 +89,14 @@
         </div>
       </div>
       <div id="ex-list"></div>
+      <h2 class="section-title">Haptik</h2>
+      <div class="card">
+        <label class="switch-row">
+          <span>Test-Schalter<br><small class="sub">Spürst du beim Umlegen ein Klicken? Dann kann die App Haptik nutzen.</small></span>
+          <input type="checkbox" switch id="haptic-test">
+        </label>
+        <p class="hint" id="haptic-info"></p>
+      </div>
       <h2 class="section-title">Daten</h2>
       <div class="card">
         <p class="hint">Alle Daten liegen nur auf diesem Gerät. Erstelle ab und zu ein Backup und speichere es z. B. in der Dateien-App auf deinem iPhone.</p>
@@ -125,9 +133,9 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="haptics.js?v=5"></script>
-  <script src="sketches.js?v=5"></script>
-  <script src="wheel.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="haptics.js?v=6"></script>
+  <script src="sketches.js?v=6"></script>
+  <script src="wheel.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
