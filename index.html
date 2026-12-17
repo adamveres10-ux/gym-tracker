@@ -12,7 +12,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <header class="topbar">
@@ -25,9 +25,8 @@
       <!-- Auswahl der Muskelgruppen -->
       <div id="train-pick" class="card">
         <h2 class="card-title">Was trainierst du heute?</h2>
-        <p class="hint">Wähle eine oder mehrere Muskelgruppen.</p>
+        <p class="hint">Tippe auf eine Muskelgruppe.</p>
         <div class="chips" id="pick-groups"></div>
-        <button class="btn primary" id="pick-start" disabled>Training starten</button>
       </div>
 
       <!-- Laufendes Training -->
@@ -105,6 +104,7 @@
   </main>
 
   <nav class="tabbar">
+    <div class="tab-indicator" id="tab-indicator"></div>
     <button data-view="training" class="active">
       <svg viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>
       <span>Training</span>
@@ -125,8 +125,9 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="sketches.js?v=4"></script>
-  <script src="wheel.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="haptics.js?v=5"></script>
+  <script src="sketches.js?v=5"></script>
+  <script src="wheel.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

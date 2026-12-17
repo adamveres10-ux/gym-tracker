@@ -1,10 +1,11 @@
 // Service Worker: macht die App offline nutzbar.
 // Bei Änderungen an den Dateien CACHE-Version erhöhen.
-const CACHE = 'gym-tracker-v4';
+const CACHE = 'gym-tracker-v5';
 const ASSETS = [
   './',
   'index.html',
   'styles.css',
+  'haptics.js',
   'sketches.js',
   'wheel.js',
   'app.js',

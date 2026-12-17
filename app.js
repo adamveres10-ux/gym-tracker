@@ -97,9 +97,7 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
 }
 
-function haptic() {
-  if (navigator.vibrate) navigator.vibrate(8);
-}
+// Tipp-Feedback kommt zentral aus haptics.js
 
 /* ---------- Datenhaltung ---------- */
 
@@ -245,12 +243,27 @@ function showView(name) {
   document.querySelectorAll('.tabbar button').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
   $('#view-title').textContent = VIEW_TITLES[name];
   render();
+  const v = $('#view-' + name);
+  v.classList.remove('enter');
+  void v.offsetWidth;
+  v.classList.add('enter');
+  moveTabIndicator();
   window.scrollTo(0, 0);
 }
 
 document.querySelectorAll('.tabbar button').forEach((b) => {
-  b.addEventListener('click', () => showView(b.dataset.view));
+  b.addEventListener('click', () => { if (b.dataset.view !== currentView) showView(b.dataset.view); });
 });
+
+/** Gläserne Markierung hinter dem aktiven Tab verschieben */
+function moveTabIndicator() {
+  const btn = document.querySelector('.tabbar button.active');
+  const ind = $('#tab-indicator');
+  if (!btn || !ind) return;
+  ind.style.width = btn.offsetWidth + 'px';
+  ind.style.transform = `translateX(${btn.offsetLeft}px)`;
+}
+window.addEventListener('load', moveTabIndicator);
 
 /* ---------- Diagramm (eigenes SVG, keine externen Bibliotheken) ---------- */
 
@@ -363,7 +376,6 @@ function renderChart(container, points, { unit = 'kg', emptyText = 'Noch keine D
 /* ---------- Training ---------- */
 
 const exBox = $('#train-exercises');
-let pickSelection = new Set();
 let pickerOpen = false;
 let openExerciseId = null;
 const draft = {}; // exerciseId → { kg, reps } (aktuelle Reglerwerte)
@@ -381,14 +393,12 @@ function draftFor(exId) {
 }
 
 function renderPicker() {
-  const groups = todaysGroups();
-  $('#pick-groups').innerHTML = GROUPS.map((g) => {
+  const current = (todaysGroups() || [])[0];
+  $('#pick-groups').innerHTML = GROUPS.map((g, i) => {
     const n = state.exercises.filter((e) => e.group === g).length;
-    return `<button class="chip ${pickSelection.has(g) ? 'active' : ''}" data-group="${g}">
-      ${g}<small>${n} Übungen</small></button>`;
+    return `<button class="chip ${g === current ? 'active' : ''}" data-group="${g}" style="--i:${i}">
+      <span>${g}<small>${n} Übungen</small></span><span class="chip-arrow">›</span></button>`;
   }).join('');
-  $('#pick-start').disabled = pickSelection.size === 0;
-  $('#pick-start').textContent = groups ? 'Übernehmen' : 'Training starten';
 }
 
 function lastSessionText(exId) {
@@ -494,26 +504,29 @@ function mountKgWheel() {
 $('#pick-groups').addEventListener('click', (ev) => {
   const chip = ev.target.closest('[data-group]');
   if (!chip) return;
-  const g = chip.dataset.group;
-  if (pickSelection.has(g)) pickSelection.delete(g); else pickSelection.add(g);
-  haptic();
-  renderPicker();
-});
-
-$('#pick-start').addEventListener('click', () => {
-  if (!pickSelection.size) return;
-  state.sessions[sessionDate()] = GROUPS.filter((g) => pickSelection.has(g));
+  document.querySelectorAll('#pick-groups .chip').forEach((c) => c.classList.toggle('active', c === chip));
+  state.sessions[sessionDate()] = [chip.dataset.group];
   save();
   pickerOpen = false;
   openExerciseId = null;
-  renderTraining();
-  window.scrollTo(0, 0);
+  // kurz die Auswahl zeigen, dann zu den Übungen wechseln
+  setTimeout(() => {
+    renderTraining();
+    const box = $('#train-session');
+    box.classList.remove('enter');
+    void box.offsetWidth;
+    box.classList.add('enter');
+    window.scrollTo(0, 0);
+  }, 140);
 });
 
 $('#session-change').addEventListener('click', () => {
   pickerOpen = true;
-  pickSelection = new Set(todaysGroups() || []);
   renderTraining();
+  const box = $('#train-pick');
+  box.classList.remove('enter');
+  void box.offsetWidth;
+  box.classList.add('enter');
 });
 
 exBox.addEventListener('click', (ev) => {
@@ -535,7 +548,6 @@ exBox.addEventListener('click', (ev) => {
     const d = draftFor(exId);
     const v = clamp(roundTo(d.kg + Number(kgStep.dataset.kgStep), KG_STEP), 0, KG_MAX);
     if (kgWheel) kgWheel.setValue(v);
-    haptic();
     return;
   }
 
@@ -544,7 +556,6 @@ exBox.addEventListener('click', (ev) => {
     const d = draftFor(exId);
     d.reps = clamp(d.reps + Number(repStep.dataset.repsStep), 1, 100);
     card.querySelector('[data-reps-value]').textContent = d.reps;
-    haptic();
     return;
   }
 
@@ -640,7 +651,7 @@ function renderBody() {
 }
 
 document.querySelectorAll('[data-body-step]').forEach((b) => {
-  b.addEventListener('click', () => { setBodyKg(bodyKg + Number(b.dataset.bodyStep)); haptic(); });
+  b.addEventListener('click', () => { setBodyKg(bodyKg + Number(b.dataset.bodyStep)); });
 });
 
 $('#body-add').addEventListener('click', () => {
@@ -858,6 +869,7 @@ window.addEventListener('resize', () => {
   resizeTimer = setTimeout(() => {
     if (currentView === 'body' || currentView === 'progress') render();
     if (kgWheel) { kgWheel.resize(); kgWheel.draw(); }
+    moveTabIndicator();
   }, 150);
 });
 

@@ -34,7 +34,7 @@ class Wheel {
       tick: '#eef1f4',
       label: '#eef1f4',
       accent: '#4f8cff',
-      bg: '#1b1f25',
+      bg: '#1c2029',
     };
 
     this.resize();
@@ -80,7 +80,7 @@ class Wheel {
     const v = this.value;
     if (v !== this.lastEmitted) {
       this.lastEmitted = v;
-      if (navigator.vibrate) navigator.vibrate(3);
+      if (typeof Haptics !== 'undefined') Haptics.tap();
       this.onChange(v);
     }
   }
@@ -233,8 +233,8 @@ class Wheel {
     // Schattierung an den Rändern verstärkt die Rundung
     const shade = ctx.createLinearGradient(0, 0, W, 0);
     shade.addColorStop(0, this.colors.bg);
-    shade.addColorStop(0.14, 'rgba(27,31,37,0)');
-    shade.addColorStop(0.86, 'rgba(27,31,37,0)');
+    shade.addColorStop(0.14, 'rgba(28,32,41,0)');
+    shade.addColorStop(0.86, 'rgba(28,32,41,0)');
     shade.addColorStop(1, this.colors.bg);
     ctx.fillStyle = shade;
     ctx.fillRect(0, 0, W, H);
